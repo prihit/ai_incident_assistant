@@ -1,0 +1,42 @@
+[
+    {
+        "timestamp": "2026-11-28T08:49:56.542171+00:00",
+        "prompt_version": "v1",
+        "model": "llama3.2:3b",
+        "temperature": 0.1,
+        "classification_accuracy": 66.66666666666666,
+        "evidence_accuracy": 100.0
+    },
+    {
+        "timestamp": "2026-11-28T08:50:37.044308+00:00",
+        "prompt_version": "v2",
+        "model": "llama3.2:3b",
+        "temperature": 0.1,
+        "classification_accuracy": 100.0,
+        "evidence_accuracy": 100.0
+    },
+    {
+        "timestamp": "2026-11-28T16:48:13.448463+00:00",
+        "prompt_version": "v1",
+        "model": "llama3.2:3b",
+        "temperature": 0.1,
+        "classification_accuracy": 66.66666666666666,
+        "evidence_accuracy": 100.0
+    },
+    {
+        "timestamp": "2026-11-28T16:48:44.987520+00:00",
+        "prompt_version": "v2",
+        "model": "llama3.2:3b",
+        "temperature": 0.1,
+        "classification_accuracy": 100.0,
+        "evidence_accuracy": 100.0
+    },
+    {
+        "timestamp": "2026-11-29T12:47:17.481898+00:00",
+        "prompt_version": "v2",
+        "model": "llama3.2:3b",
+        "temperature": 0.1,
+        "classification_accuracy": 100.0,
+        "evidence_accuracy": 33.33333333333333
+    }
+]
