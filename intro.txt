@@ -1,0 +1,19 @@
+Hi, I'm a Software Engineer with 4 years of experience in backend and full-stack development, primarily working with Python, Django, FastAPI and PostgreSQL.
+
+Currently, I'm working at Oneture Technologies, where I've been involved in building and maintaining an end-to-end auto-surveillance platform for CMS Infosystems.
+
+I started working on this project from the ground up, and over time it has grown to support around 50,000 financial sites, processing a large volume of surveillance alerts and video-related data.
+
+My primary responsibility has been backend development. I've worked extensively with Django and FastAPI, PostgreSQL database design and optimization, Redis, WebSockets, MQTT and REST APIs. I've also worked on integrating ratelimiting, handling real-time alert delivery, and implementing video processing workflows using Onvif and OpenCV.
+
+One of the interesting aspects of this project has been working across different layers of the system. For example, I've worked on API design, database optimization, asynchronous processing, Linux server deployments, CI/CD pipelines and integrations with frontend applications.
+
+Over the last year, I've also taken more ownership of backend development, including technical decisions, debugging production issues and improving system performance and reliability.
+
+
+
+
+
+I'm now looking for an opportunity where I can take greater ownership of product features, work with a more distributed architecture, contribute to architectural decisions and also help other developers grow.
+
+What particularly interested me about this opportunity is the combination of backend engineering, device integrations and real-time systems. It aligns closely with the kind of problems I've been solving, while also giving me an opportunity to expand my expertise into the Node.js and NestJS ecosystem.
