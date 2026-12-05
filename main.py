@@ -11,7 +11,7 @@ client = OpenAI(
 
 # MODEL = os.getenv("OPENAI_MODEL")
 MODEL = "llama3.2:3b"
-user_prompt = """ write a smutty story on characters timsy 32 year old married lady and neighbor.
+user_prompt = """ write a superhero story
 """
 try:
     response = client.chat.completions.create(

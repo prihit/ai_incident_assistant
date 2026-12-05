@@ -65,9 +65,9 @@ def process_incident_job(job_id: str):
                     attempts = attempts + 1,
                     started_at = COALESCE(
                         started_at,
-                        CURRENT_TIMESTAMP
+                        clock_timestamp()
                     ),
-                    processing_started_at = CURRENT_TIMESTAMP,
+                    processing_started_at = clock_timestamp(),
                     error_message = NULL
                 WHERE id = %s
                   AND status IN ('PENDING', 'RETRY_WAIT')
@@ -134,7 +134,7 @@ def process_incident_job(job_id: str):
             job_id,
             duration
         )
-
+        connection.commit()
         # --------------------------------
         # 3. Convert result for JSONB
         # --------------------------------
@@ -153,7 +153,7 @@ def process_incident_job(job_id: str):
                 SET
                     status = 'COMPLETED',
                     result = %s,
-                    completed_at = CURRENT_TIMESTAMP,
+                    completed_at = clock_timestamp(),
                     processing_started_at = NULL,
                     error_message = NULL
                 WHERE id = %s
@@ -202,7 +202,7 @@ def process_incident_job(job_id: str):
                         processing_started_at = NULL,
                         completed_at = CASE
                             WHEN %s = 'FAILED'
-                            THEN CURRENT_TIMESTAMP
+                            THEN clock_timestamp()
                             ELSE NULL
                         END
                     WHERE id = %s
