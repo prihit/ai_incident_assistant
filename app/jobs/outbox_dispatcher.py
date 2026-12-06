@@ -56,7 +56,11 @@ def dispatch_outbox_events():
                 logger.info(
                     "Outbox event %s dispatched for job %s",
                     event_id,
-                    job_id
+                    job_id,
+                    extra={
+                        "job_id": str(job_id),
+                        "correlation_id": str(job_id)
+                    }
                 )
 
         connection.commit()

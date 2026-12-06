@@ -1,9 +1,11 @@
 import uuid, time, logging
 
-
+from fastapi.responses import JSONResponse
 from fastapi import FastAPI, Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from app.monitoring.metrics import metrics
+from app.monitoring.health import check_database, check_redis, check_scheduler
+from app.monitoring.queue_metrics import get_queue_metrics
 from app.api.routes import router
 from app.api.jobs import router as job_router
 
@@ -25,17 +27,36 @@ class RequestMonitoringMiddleware(BaseHTTPMiddleware):
         finally:
             duration = time.perf_counter() - start_time
             metrics.record("request_latency", duration)
-            logger.info('Request completed | id=%s | method=%s | path=%s | duration=%.3fs', request_id, request.method, request.url.path, duration)
+            logger.info("HTTP request completed", extra={"request_id": request_id})
 
-        return await super().dispatch(request, call_next)
 
 app = FastAPI(title="AI Incident Management Assistant", description="AI-powered production incident analysis", version="1.0.0")
 app.include_router(router, prefix="/api")
 app.include_router(job_router)
 app.add_middleware(RequestMonitoringMiddleware)
 @app.get("/health")
-def health_check():
-    return {"status": "healthy"}
+def liveness_check():
+    return {"status": "alive"}
+
+@app.get("/ready")
+def readiness_check():
+    database = check_database()
+    redis = check_redis()
+    ready = (database["status"] == "healthy" and redis["status"]== "healthy")
+    response = {"status": "ready" if ready else "not_ready",
+                "dependencies": {
+                    "postgresql": database,
+                    "redis": redis
+                }}
+    return JSONResponse(status_code=200 if ready else 503, content=response)
+
+@app.get("/internal/queue")
+def queue_health():
+    return get_queue_metrics()
+
+@app.get("/internal/scheduler")
+def scheduler_health():
+    return check_scheduler()
 
 @app.get("/internal/metrics")
 def get_metrics():

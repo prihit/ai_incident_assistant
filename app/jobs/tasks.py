@@ -53,7 +53,7 @@ def process_incident_job(job_id: str):
         # --------------------------------
         logger.info(
                         "Starting incident analysis job: %s",
-                        job_id
+                        job_id, extra={"job_id": job_id, "correlation_id": job_id}
                     )
         with connection.cursor() as cursor:
 
@@ -72,7 +72,7 @@ def process_incident_job(job_id: str):
                 WHERE id = %s
                   AND status IN ('PENDING', 'RETRY_WAIT')
                   AND attempts < %s
-                RETURNING incident_description, attempts
+                RETURNING incident_description, attempts, request_id
                 """,
                 (UUID(job_id), MAX_ATTEMPTS)
             )
@@ -85,16 +85,23 @@ def process_incident_job(job_id: str):
             logger.info(
                 "Job %s was not claimed. It may already be processing "
                 "or may be in a terminal state.",
-                job_id
+                job_id, extra={"job_id": job_id, "correlation_id": request_id}
             )
             return
 
         incident_description = row[0]
         attempts = row[1]
-
+        request_id = row[2]
         connection.commit()
-
-        logger.info(
+        job_logger = logging.LoggerAdapter(
+            logger,
+            {
+                "request_id": request_id or "-",
+                "job_id": job_id,
+                "correlation_id": job_id
+            }
+        )
+        job_logger.info(
             "Job %s started. Attempt %s/%s",
             job_id,
             attempts,
@@ -118,7 +125,7 @@ def process_incident_job(job_id: str):
             llm_service=llm_service
         )
 
-        logger.info(
+        job_logger.info(
             "Starting RAG analysis for job %s",
             job_id
         )
@@ -129,7 +136,7 @@ def process_incident_job(job_id: str):
 
         duration = time.perf_counter() - start_time
 
-        logger.info(
+        job_logger.info(
             "RAG analysis completed for job %s in %.3f seconds",
             job_id,
             duration
@@ -169,7 +176,7 @@ def process_incident_job(job_id: str):
 
         connection.commit()
 
-        logger.info(
+        job_logger.info(
             "Job %s completed successfully",
             job_id
         )
@@ -178,7 +185,7 @@ def process_incident_job(job_id: str):
 
         connection.rollback()
 
-        logger.exception(
+        job_logger.exception(
             "Incident analysis job %s failed",
             job_id
         )
@@ -218,7 +225,7 @@ def process_incident_job(job_id: str):
 
             connection.commit()
 
-            logger.info(
+            job_logger.info(
                 "Job %s moved to status %s",
                 job_id,
                 next_status
@@ -227,7 +234,7 @@ def process_incident_job(job_id: str):
         except Exception:
             connection.rollback()
 
-            logger.exception(
+            job_logger.exception(
                 "Could not update failure status for job %s",
                 job_id
             )

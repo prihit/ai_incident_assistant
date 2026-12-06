@@ -5,11 +5,13 @@ import time
 from app.logging_config import configure_logging
 from app.jobs.outbox_dispatcher import dispatch_outbox_events
 from app.jobs.recovery import recover_stale_jobs
-
+from app.jobs.queue import redis_connection
 
 OUTBOX_INTERVAL = 5
 RECOVERY_INTERVAL = 60
-
+HEARTBEAT_KEY = "incident_assistant:scheduler:heartbeat"
+HEARTBEAT_INTERVAL = 15
+HEARTBEAT_TTL = 45
 logger = logging.getLogger(__name__)
 
 
@@ -37,7 +39,7 @@ def run_task(task_name, task_function):
 def start_scheduler():
 
     logger.info("Background scheduler started")
-
+    last_heartbeat = 0
     next_outbox_run = time.monotonic()
     next_recovery_run = time.monotonic()
 
@@ -67,7 +69,18 @@ def start_scheduler():
                 next_recovery_run = (
                     time.monotonic() + RECOVERY_INTERVAL
                 )
+            if current_time - last_heartbeat >= HEARTBEAT_INTERVAL:
+                try:
+                    redis_connection.set(
+                        HEARTBEAT_KEY,
+                        time.time(),
+                        ex=HEARTBEAT_TTL
+                    )
 
+                    last_heartbeat = current_time
+
+                except Exception:
+                    logger.exception("Scheduler heartbeat failed")
             time.sleep(1)
 
     except KeyboardInterrupt:

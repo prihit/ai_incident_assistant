@@ -1,7 +1,7 @@
 import logging
 import psycopg2
 
-logger = logging.getLogger("incident_assistant")
+logger = logging.getLogger(__name__)
 
 class IncidentRAGService:
     def __init__(self,llm_service, vector_search_service, similarity_threshold = 0.6):

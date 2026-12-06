@@ -7,7 +7,7 @@ from app.monitoring.metrics import Timer, metrics
 from app.schemas.incident import IncidentAnalysis
 from threading import BoundedSemaphore
 
-logger = logging.getLogger("incident_assistant")
+logger = logging.getLogger(__name__)
 class LLMService:
     def __init__(self, model: str = "llama3.2:3b", max_retries: int = 3, max_concurrent = 2):
         self.model = model

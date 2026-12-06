@@ -3,7 +3,7 @@ import time
 from collections import defaultdict
 from threading import Lock
 
-logger = logging.getLogger("incident_assistant")
+logger = logging.getLogger(__name__)
 
 class MetricsCollector:
     def __init__(self):
