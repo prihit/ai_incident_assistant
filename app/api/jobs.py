@@ -1,6 +1,6 @@
 from uuid import uuid4
-
-from fastapi import APIRouter, HTTPException, status, Header
+import logging
+from fastapi import APIRouter, HTTPException, status, Header, Request
 from psycopg2.extras import Json
 
 from app.database import get_db_connection
@@ -11,13 +11,15 @@ from app.schemas.jobs import JobStatusResponse, JobAccepted
 from rq import Retry
 
 router = APIRouter(prefix="/api", tags=["Incident Jobs"])
+logger = logging.getLogger(__name__)
+
 
 @router.post(
     "/incidents",
     response_model=JobAccepted,
     status_code=status.HTTP_202_ACCEPTED
 )
-def submit_incident(request: IncidentRequest, idempotency_key: str | None = Header(default=None, alias="Idempotency-Key")):
+def submit_incident(request: IncidentRequest, http_request: Request, idempotency_key: str | None = Header(default=None, alias="Idempotency-Key")):
     if idempotency_key is not None:
         idempotency_key = idempotency_key.strip()
 
@@ -31,7 +33,7 @@ def submit_incident(request: IncidentRequest, idempotency_key: str | None = Head
         existing_job = False
 
         with connection.cursor() as cursor:
-
+            request_id = http_request.state.request_id
             # Step 1: Insert the job.
             cursor.execute(
                 """
@@ -39,9 +41,10 @@ def submit_incident(request: IncidentRequest, idempotency_key: str | None = Head
                     id,
                     incident_description,
                     status,
-                    idempotency_key
+                    idempotency_key,
+                    request_id
                 )
-                VALUES (%s, %s, 'PENDING', %s)
+                VALUES (%s, %s, 'PENDING', %s, %s)
 
                 ON CONFLICT (idempotency_key)
                 WHERE idempotency_key IS NOT NULL
@@ -52,7 +55,7 @@ def submit_incident(request: IncidentRequest, idempotency_key: str | None = Head
                 (
                     uuid4(),
                     request.description,
-                    idempotency_key
+                    idempotency_key, request_id
                 )
             )
 
@@ -96,7 +99,14 @@ def submit_incident(request: IncidentRequest, idempotency_key: str | None = Head
                 message = "Incident already exists"
 
         connection.commit()
-
+        logger.info(
+            "Incident job accepted",
+            extra={
+                "request_id": request_id,
+                "job_id": str(job_id),
+                "correlation_id": str(job_id)
+            }
+        )
         return JobAccepted(
             job_id=job_id,
             status="EXISTING" if existing_job else "PENDING",

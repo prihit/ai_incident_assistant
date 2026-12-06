@@ -2,7 +2,7 @@ import ollama, logging, redis
 from pgvector.psycopg2 import register_vector
 from app.monitoring.metrics import Timer, metrics
 from app.cache.embedding_cache import EmbeddingCache
-logger = logging.getLogger("incident_assistant")
+logger = logging.getLogger(__name__)
 
 
 class VectorSearchService:
