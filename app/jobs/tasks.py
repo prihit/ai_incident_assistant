@@ -46,7 +46,14 @@ def make_json_serializable(value):
 def process_incident_job(job_id: str):
 
     connection = get_db_connection()
-
+    job_logger = logging.LoggerAdapter(
+        logger,
+        {
+            "request_id": "-",
+            "job_id": job_id,
+            "correlation_id": job_id,
+        }
+    )
     try:
         # --------------------------------
         # 1. Atomically claim the job
@@ -82,10 +89,9 @@ def process_incident_job(job_id: str):
         if row is None:
             connection.rollback()
 
-            logger.info(
-                "Job %s was not claimed. It may already be processing "
-                "or may be in a terminal state.",
-                job_id, extra={"job_id": job_id, "correlation_id": request_id}
+            job_logger.info(
+                "Job was not claimed. It may already be processing "
+                "or may be in a terminal state."
             )
             return
 
